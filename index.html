@@ -319,6 +319,47 @@
             .sub-table input::-webkit-datetime-edit { padding: 0; }
         }
     </style>
+
+    <!-- MODO PANEL: vista compacta de "Cálculo Rápido" para el panel lateral de la extensión (index.html?panel=1). Solo presentación. -->
+    <script>if (/[?&]panel=1\b/.test(location.search)) document.documentElement.classList.add('modo-panel');</script>
+    <style>
+        html.modo-panel body { padding: 8px 8px 86px !important; background-attachment: fixed; }
+        html.modo-panel body > div:first-child > div:first-child,
+        html.modo-panel .tab-group,
+        html.modo-panel #tabGanado, html.modo-panel #tabCotizacion, html.modo-panel #tabSubastas { display: none !important; }
+        html.modo-panel body > div:first-child > div.no-print.flex { display: none !important; margin: 0 !important; }
+        html.modo-panel #tabRapido > div, html.modo-panel #tabRapido .card { width: 100% !important; max-width: none !important; }
+        html.modo-panel #tabRapido { display: flex !important; flex-direction: column; gap: 10px !important; }
+        html.modo-panel #tabRapido > div { gap: 10px !important; display: flex; flex-direction: column; }
+        html.modo-panel .card { padding: 12px 14px !important; border-radius: 16px !important; }
+        html.modo-panel .card > * + * { margin-top: 10px !important; }
+        html.modo-panel .step-eyebrow { padding-bottom: 8px !important; gap: 8px !important; }
+        html.modo-panel .step-num { display: none !important; }
+        html.modo-panel .step-eyebrow h2 { font-size: 11px !important; }
+        html.modo-panel .input-style { padding: 7px 10px !important; font-size: 13px !important; min-height: 36px; border-radius: 10px !important; }
+        html.modo-panel label.block, html.modo-panel label.mb-1 { margin-bottom: 3px !important; font-size: 9px !important; }
+        html.modo-panel .panel-box { padding: 8px 10px !important; border-radius: 12px !important; }
+        html.modo-panel .panel-box .flex-col { flex-direction: row !important; flex-wrap: wrap; gap: 6px 14px !important; }
+        html.modo-panel .modo-ganancia-btn span { padding-top: 6px !important; padding-bottom: 6px !important; }
+        html.modo-panel #tabRapido .grid.gap-3 { gap: 8px !important; }
+        html.modo-panel #tabRapido .md\:grid-cols-\[1fr_1fr_1fr\] { grid-template-columns: 1fr 1fr 1fr !important; }
+        html.modo-panel #tabRapido .md\:col-span-3 { grid-column: 1 / -1 !important; }
+        html.modo-panel .summary-box { display: none !important; }
+        /* Orden en el panel: Oferta primero, luego Puerto/Yarda, luego Unidad */
+        html.modo-panel #tabRapido > div:first-child > .card:nth-child(2) { order: -2; }
+        html.modo-panel #tabRapido > div:first-child > .card:nth-child(3) { order: -1; }
+        html.modo-panel #tabRapido .sub-btn-primary { min-height: 0 !important; padding: 7px 12px !important; font-size: 12px !important; background: transparent !important; color: var(--brand-light, #f9a8d4) !important; border: 1px solid rgba(219,39,119,0.45) !important; box-shadow: none !important; }
+        html.modo-panel .ledger-row { padding-top: 1px !important; padding-bottom: 1px !important; font-size: 11px; }
+        html.modo-panel .lg\:sticky { position: static !important; }
+        /* Barra fija abajo con el resultado */
+        #panelBar { display: none; }
+        html.modo-panel #panelBar { display: flex; position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 60; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 10px 14px; border-radius: 16px; background: rgba(16,18,24,0.94); border: 1px solid rgba(219,39,119,0.45);
+            box-shadow: 0 -10px 30px -12px rgba(0,0,0,0.8), 0 0 24px -10px rgba(219,39,119,0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-variant-numeric: tabular-nums; }
+        #panelBar small { display: block; font-size: 9px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted, #8d95a3); }
+        #panelBar .pb-costo { font-family: var(--display, Sora, sans-serif); font-weight: 600; font-size: 22px; color: #f3f5f8; line-height: 1.1; }
+        #panelBar .pb-gan { font-family: var(--display, Sora, sans-serif); font-weight: 600; font-size: 16px; color: #34d399; line-height: 1.1; text-align: right; }
+    </style>
 </head>
 <body class="p-3 md:p-6">
     <div class="max-w-[1450px] mx-auto">
@@ -1772,5 +1813,18 @@
     })();
     </script>
 
+
+    <!-- MODO PANEL: barra de resultado (copia el texto de los totales; no calcula nada) -->
+    <div id="panelBar" class="no-print"><div><small>Costo final SV</small><div class="pb-costo" id="pbCosto">$0.00</div></div><div style="text-align:right"><small id="pbGanLabel">Ganancia neta</small><div class="pb-gan" id="pbGan">$0.00</div></div></div>
+    <script>
+    (function () {
+        if (!document.documentElement.classList.contains('modo-panel')) return;
+        var pares = [['quickCostoFinal','pbCosto'],['quickGananciaNeta','pbGan'],['quickGananciaNetaLabel','pbGanLabel']];
+        function copiar() { pares.forEach(function (p) { var a = document.getElementById(p[0]), b = document.getElementById(p[1]); if (a && b) { b.textContent = a.textContent; b.style.color = a.style.color || ''; } }); }
+        var obs = new MutationObserver(copiar);
+        pares.forEach(function (p) { var a = document.getElementById(p[0]); if (a) obs.observe(a, { childList: true, characterData: true, subtree: true, attributes: true }); });
+        copiar();
+    })();
+    </script>
 </body>
 </html>
