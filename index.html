@@ -321,7 +321,7 @@
     </style>
 
     <!-- MODO PANEL: vista compacta de "Cálculo Rápido" para el panel lateral de la extensión (index.html?panel=1). Solo presentación. -->
-    <script>if (/[?&]panel=1\b/.test(location.search)) document.documentElement.classList.add('modo-panel');</script>
+    <script>(function(){ var ao = location.ancestorOrigins, enExt = !!(ao && ao.length && /^(chrome-)?extension:/.test(ao[0])); if (enExt || /[?&]panel=1\b/.test(location.search)) document.documentElement.classList.add('modo-panel'); })();</script>
     <style>
         html.modo-panel body { padding: 8px 8px 86px !important; background-attachment: fixed; }
         html.modo-panel body > div:first-child > div:first-child,
